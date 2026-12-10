@@ -1,0 +1,43 @@
+name: Günlük hadis
+on:
+  schedule:
+    - cron: "0 5 * * *"     # her gün 08:00 (Türkiye saati)
+    - cron: "0 6 1,15 * *"  # ayda iki kez Instagram anahtarını yenile
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: gunluk-hadis
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow==11.*
+      - name: Anahtarı yenile
+        if: github.event.schedule == '0 6 1,15 * *'
+        env: { IG_TOKEN: "${{ secrets.IG_TOKEN }}" }
+        run: python gunluk.py token-yenile
+      - name: Bugünün hadisini hazırla
+        if: github.event.schedule != '0 6 1,15 * *'
+        run: python gunluk.py hazirla
+      - name: Kaydet
+        if: github.event.schedule != '0 6 1,15 * *'
+        run: |
+          git config user.name "gunluk-hadis"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs && git commit -m "Günün hadisi $(date +%F)" || echo "değişiklik yok"
+          git push
+      - name: Instagram'da paylaş
+        if: github.event.schedule != '0 6 1,15 * *'
+        env:
+          IG_TOKEN: "${{ secrets.IG_TOKEN }}"
+          IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+          GORSEL_TABAN_URL: "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/docs"
+        run: python gunluk.py paylas
+      - name: Paylaşım kaydını kaydet
+        if: github.event.schedule != '0 6 1,15 * *'
+        run: |
+          git add docs && git commit -m "Instagram paylaşım kaydı" || echo "değişiklik yok"
+          git push

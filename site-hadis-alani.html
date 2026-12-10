@@ -1,0 +1,15 @@
+<!-- Sitedeki "Hadis-i Şerif" alanını her gün otomatik güncelleyen kod.
+     index.html'de hadis bölümündeki <blockquote> ve <cite> öğelerine id verin
+     (id="gunun-hadisi" ve id="gunun-hadisi-kaynak"), sonra bu kodu </body>'den önce ekleyin.
+     edepveahlakcom/gunluk-hadis kısmını GitHub kurulumundan sonra doldururuz. -->
+<script>
+(function(){
+  var URL = "https://raw.githubusercontent.com/edepveahlakcom/gunluk-hadis/main/docs/bugun.json";
+  fetch(URL, {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(h){
+    if(!h) return;  // hata olursa sayfadaki sabit hadis görünmeye devam eder
+    var q = document.getElementById("gunun-hadisi"), c = document.getElementById("gunun-hadisi-kaynak");
+    if(q) q.textContent = "“" + h.metin + "”";
+    if(c) c.textContent = "Hadis-i şerif · " + h.kaynak + " (" + h.derece + ")";
+  }).catch(function(){});
+})();
+</script>

@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
+@font-face{font-family:CI;src:url(fonts/ci.ttf)}
+@font-face{font-family:M;src:url(fonts/m.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;background:#1F2A44;overflow:hidden}
+.s{position:relative;width:1080px;height:1350px;background:#1F2A44}
+.frame{position:absolute;inset:44px;border:1.5px solid rgba(176,141,87,.35)}
+svg.arch{position:absolute;left:150px;top:150px;width:780px;height:960px}
+.lbl{position:absolute;top:385px;width:100%;text-align:center;font:600 22px M;letter-spacing:.32em;color:#C9A66B}
+.rule{position:absolute;top:438px;left:510px;width:60px;height:2px;background:#B08D57}
+.box{position:absolute;top:480px;left:230px;right:230px;height:420px;display:flex;align-items:center;justify-content:center}
+.q{text-align:center;font:italic 500 76px/1.16 CI;color:#F7F2E8}
+.src{position:absolute;top:925px;left:230px;right:230px;text-align:center;font:500 22px/1.6 M;color:#D8B97F;letter-spacing:.02em}
+.logo{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);height:62px}
+</style></head><body><div class="s">
+<div class="frame"></div>
+<svg class="arch" viewBox="0 0 780 960"><path d="M2 960V390A388 388 0 0 1 778 390V960" fill="none" stroke="#B08D57" stroke-width="3"/><circle cx="390" cy="150" r="13" fill="#B08D57"/></svg>
+<div class="lbl">HADİS-İ ŞERİF</div><div class="rule"></div>
+<div class="box"><p class="q" id="q">“{{METIN}}”</p></div>
+<p class="src">{{KAYNAK}}</p>
+<img class="logo" src="logo.svg">
+</div>
+<script>
+document.fonts.ready.then(()=>{const q=document.getElementById('q'),b=q.parentElement;let s=76;
+while((q.scrollHeight>b.clientHeight)&&s>40){s-=2;q.style.fontSize=s+'px';}
+document.body.dataset.ready='1';});
+</script></body></html>
