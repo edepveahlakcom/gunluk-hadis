@@ -21,6 +21,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 KOK = pathlib.Path(__file__).resolve().parent
@@ -114,8 +115,12 @@ def hazirla():
 
 def istek(url, veri=None):
     govde = urllib.parse.urlencode(veri).encode() if veri else None
-    with urllib.request.urlopen(urllib.request.Request(url, data=govde), timeout=60) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=govde), timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        adres = url.split("?")[0]
+        sys.exit(f"API hatası {e.code} ({adres}): {e.read().decode('utf-8', 'replace')[:500]}")
 
 
 def hesap(token):
@@ -168,6 +173,7 @@ def paylas():
 def kontrol():
     """Anahtarı dener, paylaşım yapmaz."""
     token = os.environ["IG_TOKEN"].strip()
+    print("Anahtar türü:", token[:3] + "...", "uzunluk:", len(token))
     api, uid, _ = hesap(token)
     k = istek(f"{api}/{uid}?fields=username&access_token={token}")
     print("Anahtar çalışıyor. API:", api, "hesap: @" + k.get("username", "?"))
