@@ -131,14 +131,14 @@ def hesap(token):
         k = istek(f"{IG}/me?fields=user_id,username&access_token={token}")
         return IG, k["user_id"], k.get("username")
     taban = FB
-    if os.environ.get("IG_USER_ID"):
-        return taban, os.environ["IG_USER_ID"], None
     try:
         hesaplar = istek(f"{taban}/me/assigned_instagram_accounts?access_token={token}")["data"]
         if hesaplar:
             return taban, hesaplar[0]["id"], hesaplar[0].get("username")
-    except Exception as e:
+    except SystemExit as e:
         print("assigned_instagram_accounts okunamadı:", e)
+    if os.environ.get("IG_USER_ID", "").strip():
+        return taban, os.environ["IG_USER_ID"].strip(), None
     sayfalar = istek(f"{taban}/me/accounts?fields=instagram_business_account{{id,username}}&access_token={token}")["data"]
     for s in sayfalar:
         if s.get("instagram_business_account"):
