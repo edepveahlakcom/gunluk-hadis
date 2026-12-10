@@ -167,8 +167,15 @@ def paylas():
 
 def kontrol():
     """Anahtarı dener, paylaşım yapmaz."""
-    api, uid, ad = hesap(os.environ["IG_TOKEN"].strip())
-    print("Anahtar çalışıyor. API:", api, "hesap:", ad or uid)
+    token = os.environ["IG_TOKEN"].strip()
+    api, uid, _ = hesap(token)
+    k = istek(f"{api}/{uid}?fields=username&access_token={token}")
+    print("Anahtar çalışıyor. API:", api, "hesap: @" + k.get("username", "?"))
+    try:
+        lim = istek(f"{api}/{uid}/content_publishing_limit?fields=quota_usage,config&access_token={token}")
+        print("Paylaşım hakkı:", lim.get("data"))
+    except Exception as e:
+        print("Paylaşım limiti okunamadı (izin eksik olabilir):", e)
 
 
 def token_yenile():
