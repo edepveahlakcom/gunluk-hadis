@@ -88,7 +88,7 @@ def siradaki():
     liste = [h for h in oku(LISTE, []) if h.get("onay")]
     if not liste:
         sys.exit("Onaylı hadis yok: hadisler.json içinde 'onay': true olan satır bulunmalı.")
-    kayit = oku(KAYIT, [])
+    kayit = [k for k in oku(KAYIT, []) if k.get("paylasildi", True)]
     son = kayit[-1]["sira"] if kayit else 0
     sonraki = [h for h in liste if h["sira"] > son]
     return (sonraki or liste)[0]
@@ -97,9 +97,10 @@ def siradaki():
 def hazirla():
     bugun = dt.datetime.now(TR).date().isoformat()
     mevcut = oku(BUGUN, {})
-    if mevcut.get("tarih") == bugun:
-        print("Bugünün hadisi zaten hazır:", mevcut["sira"])
+    if mevcut.get("tarih") == bugun and mevcut.get("instagram"):
+        print("Bugünün hadisi zaten paylaşıldı:", mevcut["sira"])
         return
+    yaz(KAYIT, [k for k in oku(KAYIT, []) if k["tarih"] != bugun])
     h = siradaki()
     dosya = f"{bugun}.jpg"
     gorsel_uret(h, GORSELLER / dosya)
@@ -108,7 +109,7 @@ def hazirla():
                 gorsel=f"gorseller/{dosya}", aciklama=aciklama(h), instagram=None)
     yaz(BUGUN, veri)
     kayit = oku(KAYIT, [])
-    kayit.append(dict(tarih=bugun, sira=h["sira"]))
+    kayit.append(dict(tarih=bugun, sira=h["sira"], paylasildi=False))
     yaz(KAYIT, kayit)
     print("Hazırlandı:", bugun, "sıra", h["sira"])
 
@@ -167,6 +168,11 @@ def paylas():
     sonuc = istek(f"{api}/{uid}/media_publish", dict(creation_id=kap, access_token=token))
     veri["instagram"] = sonuc["id"]
     yaz(BUGUN, veri)
+    kayit = oku(KAYIT, [])
+    for k in kayit:
+        if k["tarih"] == veri["tarih"]:
+            k["paylasildi"] = True
+    yaz(KAYIT, kayit)
     print("Paylaşıldı:", ad, sonuc["id"])
 
 

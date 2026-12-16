@@ -1,30 +1,37 @@
 [
  {
   "tarih": "2026-12-10",
-  "sira": 1
+  "sira": 1,
+  "paylasildi": true
  },
  {
   "tarih": "2026-12-11",
-  "sira": 2
+  "sira": 2,
+  "paylasildi": true
  },
  {
   "tarih": "2026-12-12",
-  "sira": 3
+  "sira": 3,
+  "paylasildi": true
  },
  {
   "tarih": "2026-12-13",
-  "sira": 4
+  "sira": 4,
+  "paylasildi": false
  },
  {
   "tarih": "2026-12-14",
-  "sira": 5
+  "sira": 5,
+  "paylasildi": false
  },
  {
   "tarih": "2026-12-15",
-  "sira": 6
+  "sira": 6,
+  "paylasildi": false
  },
  {
   "tarih": "2026-12-16",
-  "sira": 7
+  "sira": 7,
+  "paylasildi": false
  }
 ]
