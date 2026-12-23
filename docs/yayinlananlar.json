@@ -63,5 +63,10 @@
   "tarih": "2026-12-22",
   "sira": 10,
   "paylasildi": true
+ },
+ {
+  "tarih": "2026-12-23",
+  "sira": 11,
+  "paylasildi": false
  }
 ]
