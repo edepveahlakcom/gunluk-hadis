@@ -108,5 +108,10 @@
   "tarih": "2026-12-31",
   "sira": 18,
   "paylasildi": true
+ },
+ {
+  "tarih": "2027-01-01",
+  "sira": 19,
+  "paylasildi": false
  }
 ]
