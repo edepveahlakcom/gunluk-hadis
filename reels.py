@@ -4,7 +4,7 @@
 Kullanım: python reels.py filmler/01-bir-tabak-corba
 Klasörde film.mp4, kapak.jpg ve aciklama.txt bulunur. Film dosyası doğrudan
 yüklenir; kapak için KAPAK_URL (herkese açık adres) gerekir.
-Ortam değişkenleri: IG_TOKEN, IG_USER_ID, KAPAK_URL
+Ortam değişkenleri: IG_TOKEN, IG_USER_ID, KAPAK_URL, FILM_URL
 """
 import json
 import os
@@ -29,30 +29,38 @@ def yukle(adres, token, film):
         sys.exit(f"Yükleme hatası {e.code}: {e.read().decode('utf-8', 'replace')[:500]}")
 
 
+def bekle(api, kap, token):
+    for _ in range(60):
+        d = istek(f"{api}/{kap}?fields=status_code,status&access_token={token}")
+        if d["status_code"] == "FINISHED":
+            return
+        if d["status_code"] in ("ERROR", "EXPIRED"):
+            sys.exit(f"Instagram videoyu işleyemedi: {d}")
+        time.sleep(10)
+    sys.exit("Video zamanında işlenmedi, paylaşılmadı.")
+
+
 def main(klasor):
     k = pathlib.Path(klasor)
     film, metin = k / "film.mp4", (k / "aciklama.txt").read_text("utf-8").strip()
     assert len(metin) <= 2200, "Açıklama 2200 karakteri geçiyor"
     token = os.environ["IG_TOKEN"].strip()
     api, uid, ad = hesap(token)
+    ad = istek(f"{api}/{uid}?fields=username&access_token={token}").get("username")
     print("Hesap:", ad)
-    if ad and ad != "edepveahlakcom":
+    if ad != "edepveahlakcom":
         sys.exit("Beklenen hesap @edepveahlakcom değil, durduruldu.")
-    kap = istek(f"{api}/{uid}/media", dict(
-        media_type="REELS", upload_type="resumable", caption=metin,
-        cover_url=os.environ["KAPAK_URL"], share_to_feed="true",
-        is_ai_generated="true", access_token=token))
+    ortak = dict(media_type="REELS", caption=metin, cover_url=os.environ["KAPAK_URL"],
+                 share_to_feed="true", is_ai_generated="true", access_token=token)
+    kap = istek(f"{api}/{uid}/media", dict(ortak, upload_type="resumable"))
     adres = kap.get("uri") or f"https://rupload.facebook.com/ig-api-upload/v23.0/{kap['id']}"
-    print("Yükleme:", yukle(adres, token, film))
-    for _ in range(60):
-        d = istek(f"{api}/{kap['id']}?fields=status_code,status&access_token={token}")
-        if d["status_code"] == "FINISHED":
-            break
-        if d["status_code"] in ("ERROR", "EXPIRED"):
-            sys.exit(f"Instagram videoyu işleyemedi: {d}")
-        time.sleep(10)
-    else:
-        sys.exit("Video zamanında işlenmedi, paylaşılmadı.")
+    try:
+        print("Yükleme:", yukle(adres, token, film))
+        bekle(api, kap["id"], token)
+    except SystemExit as e:
+        print(e, "-> video adresinden deneniyor")
+        kap = istek(f"{api}/{uid}/media", dict(ortak, video_url=os.environ["FILM_URL"]))
+        bekle(api, kap["id"], token)
     son = istek(f"{api}/{uid}/media_publish", dict(creation_id=kap["id"], access_token=token))
     print("Paylaşıldı:", son["id"])
     print(istek(f"{api}/{son['id']}?fields=permalink,media_product_type,is_ai_generated&access_token={token}"))

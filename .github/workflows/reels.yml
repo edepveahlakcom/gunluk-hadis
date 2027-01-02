@@ -16,4 +16,5 @@ jobs:
           IG_TOKEN: "${{ secrets.IG_TOKEN }}"
           IG_USER_ID: "${{ secrets.IG_USER_ID }}"
           KAPAK_URL: "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/filmler/01-bir-tabak-corba/kapak.jpg"
+          FILM_URL: "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/filmler/01-bir-tabak-corba/film.mp4"
         run: python reels.py filmler/01-bir-tabak-corba
