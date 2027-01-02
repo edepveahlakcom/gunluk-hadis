@@ -1,0 +1,19 @@
+name: Kısa film paylaş (Reels)
+on:
+  push:
+    branches: [claude/project-thread-7z9jtp]
+    paths: ["filmler/**/film.mp4"]
+concurrency: reels
+jobs:
+  paylas:
+    if: github.run_attempt == 1   # yeniden çalıştırma aynı filmi ikinci kez paylaşmasın
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - env:
+          IG_TOKEN: "${{ secrets.IG_TOKEN }}"
+          IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+          KAPAK_URL: "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/filmler/01-bir-tabak-corba/kapak.jpg"
+        run: python reels.py filmler/01-bir-tabak-corba
